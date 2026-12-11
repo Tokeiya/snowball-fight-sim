@@ -4,6 +4,8 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-share-lib={path = "../share-lib"}
+share-lib = { path = "../share-lib" }
 thiserror = "*"
 anyhow = "*"
+rand = "*"
+rand_distr = "*"
