@@ -8,8 +8,5 @@ pub trait Field {
 		left: &Character,
 		right: &Character,
 		tokenizer: &mut impl Tokenizer,
-	) {
-		let l = tokenizer.tokenize(left.status());
-		let r = tokenizer.tokenize(right.status());
-	}
+	);
 }
