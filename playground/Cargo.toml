@@ -5,6 +5,5 @@ edition = "2024"
 
 [dependencies]
 driver = { path = "../driver" }
-field = { path = "../field" }
-player = { path = "../player" }
+assets = { path = "../assets" }
 

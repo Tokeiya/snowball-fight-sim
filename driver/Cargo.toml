@@ -4,5 +4,4 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-field = { path = "../field" }
-player = { path = "../player" }
+assets = { path = "../assets" }
