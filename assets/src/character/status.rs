@@ -9,7 +9,7 @@ pub struct Status {
 }
 
 impl Status {
-	pub fn try_new(accuracy: u8, agility: u8, dodge: u8, muscular: u8, bulk: u8) -> Self {
+	pub fn new(accuracy: u8, agility: u8, dodge: u8, muscular: u8, bulk: u8) -> Self {
 		if accuracy >= STATUS_THRESHOLD {
 			panic!("Accuracy must satisfy 0 <= x < 8.")
 		}
@@ -66,19 +66,19 @@ mod tests {
 	use std::panic::catch_unwind;
 
 	#[test]
-	fn try_new() {
-		let fixture = Status::try_new(1, 2, 3, 4, 5);
+	fn new() {
+		let fixture = Status::new(1, 2, 3, 4, 5);
 		assert_eq!(fixture.accuracy, 1);
 		assert_eq!(fixture.agility, 2);
 		assert_eq!(fixture.dodge, 3);
 		assert_eq!(fixture.muscular, 4);
 		assert_eq!(fixture.bulk, 5);
 
-		assert!(catch_unwind(|| Status::try_new(8, 0, 0, 0, 0)).is_err());
-		assert!(catch_unwind(|| Status::try_new(0, 8, 0, 0, 0)).is_err());
-		assert!(catch_unwind(|| Status::try_new(0, 0, 8, 0, 0)).is_err());
-		assert!(catch_unwind(|| Status::try_new(0, 0, 0, 8, 0)).is_err());
-		assert!(catch_unwind(|| Status::try_new(0, 0, 0, 0, 8)).is_err());
+		assert!(catch_unwind(|| Status::new(8, 0, 0, 0, 0)).is_err());
+		assert!(catch_unwind(|| Status::new(0, 8, 0, 0, 0)).is_err());
+		assert!(catch_unwind(|| Status::new(0, 0, 8, 0, 0)).is_err());
+		assert!(catch_unwind(|| Status::new(0, 0, 0, 8, 0)).is_err());
+		assert!(catch_unwind(|| Status::new(0, 0, 0, 0, 8)).is_err());
 	}
 
 	#[test]

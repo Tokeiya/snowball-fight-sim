@@ -1,5 +1,10 @@
 use crate::character::{Outcome, Status};
 pub trait Tokenizer {
-	type Token: Send;
-	fn tokenize(&mut self, status: &Status, outcome: &Outcome) -> Self::Token;
+	type Token<'a>: Send;
+	
+	fn tokenize<'a>(
+		&mut self,
+		status: &'a Status,
+		outcome: &'a Outcome,
+	) -> Self::Token<'a>;
 }

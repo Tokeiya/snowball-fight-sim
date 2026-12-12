@@ -35,7 +35,7 @@ mod tests {
 
 	#[test]
 	fn new() {
-		let fixture = Character::new(42, Outcome::default(), Status::try_new(1, 2, 3, 4, 5));
+		let fixture = Character::new(42, Outcome::default(), Status::new(1, 2, 3, 4, 5));
 
 		assert_eq!(42, fixture.id);
 		assert_eq!(5, fixture.status.bulk());
@@ -44,14 +44,14 @@ mod tests {
 
 	#[test]
 	fn id() {
-		let fixture = Character::new(42, Outcome::default(), Status::try_new(1, 2, 3, 4, 5));
+		let fixture = Character::new(42, Outcome::default(), Status::new(1, 2, 3, 4, 5));
 
 		assert_eq!(42, fixture.id());
 	}
 
 	#[test]
 	fn outcome() {
-		let fixture = Character::new(42, Outcome::default(), Status::try_new(1, 2, 3, 4, 5));
+		let fixture = Character::new(42, Outcome::default(), Status::new(1, 2, 3, 4, 5));
 
 		let actual = fixture.outcome();
 		actual.increment_draws();
@@ -60,7 +60,7 @@ mod tests {
 
 	#[test]
 	fn status() {
-		let fixture = Character::new(42, Outcome::default(), Status::try_new(1, 2, 3, 4, 5));
+		let fixture = Character::new(42, Outcome::default(), Status::new(1, 2, 3, 4, 5));
 
 		let actual = fixture.status();
 		assert_eq!(5, actual.bulk());

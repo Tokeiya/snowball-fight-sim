@@ -3,7 +3,6 @@ use rand::prelude::*;
 use rand_distr::{Bernoulli, Distribution};
 
 pub struct Token<'a> {
-	id: u32,
 	outcome: &'a Outcome,
 	interval: u8,
 	hit_point: f32,
@@ -14,7 +13,6 @@ pub struct Token<'a> {
 
 impl Token<'_> {
 	pub fn new(
-		id: u32,
 		outcome: &Outcome,
 		interval: u8,
 		hit_point: f32,
@@ -39,7 +37,6 @@ impl Token<'_> {
 		}
 
 		Token {
-			id,
 			outcome,
 			interval,
 			hit_point,
@@ -47,10 +44,6 @@ impl Token<'_> {
 			accuracy_ratio: Bernoulli::new(accuracy_ratio).unwrap(),
 			attack,
 		}
-	}
-
-	pub fn id(&self) -> u32 {
-		self.id
 	}
 
 	pub fn check_attack(&self, rng: &mut impl Rng) -> bool {
@@ -76,6 +69,33 @@ impl Token<'_> {
 }
 
 #[cfg(test)]
+pub mod test_helper {
+	use super::*;
+	
+	impl Token<'_> {
+		pub fn interval(&self) -> u8 {
+			self.interval
+		}
+
+		pub fn hit_point(&self) -> f32 {
+			self.hit_point
+		}
+
+		pub fn dodge_ratio(&self) -> &Bernoulli {
+			&self.dodge_ratio
+		}
+
+		pub fn accuracy_ratio(&self) -> &Bernoulli {
+			&self.accuracy_ratio
+		}
+
+		pub fn attack(&self) -> f32 {
+			self.attack
+		}
+	}
+}
+
+#[cfg(test)]
 mod tests {
 	use super::*;
 	use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -83,8 +103,7 @@ mod tests {
 	#[test]
 	fn try_new() {
 		let outcome = Outcome::default();
-		let fixture = Token::new(42, &outcome, 8, 50.0, 0.5, 0.6, 12.0);
-		assert_eq!(fixture.id, 42);
+		let fixture = Token::new(&outcome, 8, 50.0, 0.5, 0.6, 12.0);
 		assert!(eq(fixture.outcome, &outcome));
 
 		assert_eq!(fixture.interval, 8);
@@ -93,45 +112,29 @@ mod tests {
 		assert_eq!(fixture.accuracy_ratio.p(), 0.6);
 		assert_eq!(fixture.attack, 12.0);
 
-		assert!(
-			catch_unwind(|| Token::new(42, &outcome, 42, f32::INFINITY, 0.6, 0.4, 10.0)).is_err()
-		);
-		assert!(catch_unwind(|| Token::new(42, &outcome, 42, f32::NAN, 0.6, 0.4, 10.0)).is_err());
-		assert!(catch_unwind(|| Token::new(42, &outcome, 42, 0.0, 0.4, 0.6, 32.0)).is_err());
+		assert!(catch_unwind(|| Token::new(&outcome, 42, f32::INFINITY, 0.6, 0.4, 10.0)).is_err());
+		assert!(catch_unwind(|| Token::new(&outcome, 42, f32::NAN, 0.6, 0.4, 10.0)).is_err());
+		assert!(catch_unwind(|| Token::new(&outcome, 42, 0.0, 0.4, 0.6, 32.0)).is_err());
 
-		assert!(
-			catch_unwind(|| Token::new(42, &outcome, 42, 4.4, f64::INFINITY, 0.5, 32.0)).is_err()
-		);
-		assert!(catch_unwind(|| Token::new(42, &outcome, 42, 4.4, f64::NAN, 0.5, 32.0)).is_err());
-		assert!(catch_unwind(|| Token::new(42, &outcome, 42, 4.4, 1.1, 0.5, 32.0)).is_err());
-		assert!(catch_unwind(|| Token::new(42, &outcome, 42, 4.4, -0.1, 0.5, 32.0)).is_err());
+		assert!(catch_unwind(|| Token::new(&outcome, 42, 4.4, f64::INFINITY, 0.5, 32.0)).is_err());
+		assert!(catch_unwind(|| Token::new(&outcome, 42, 4.4, f64::NAN, 0.5, 32.0)).is_err());
+		assert!(catch_unwind(|| Token::new(&outcome, 42, 4.4, 1.1, 0.5, 32.0)).is_err());
+		assert!(catch_unwind(|| Token::new(&outcome, 42, 4.4, -0.1, 0.5, 32.0)).is_err());
 
-		assert!(
-			catch_unwind(|| Token::new(42, &outcome, 42, 4.4, 0.5, f64::INFINITY, 32.0)).is_err()
-		);
-		assert!(catch_unwind(|| Token::new(42, &outcome, 42, 4.4, 0.5, f64::NAN, 32.0)).is_err());
-		assert!(catch_unwind(|| Token::new(42, &outcome, 42, 4.4, 0.5, 1.1, 32.0)).is_err());
-		assert!(catch_unwind(|| Token::new(42, &outcome, 42, 4.4, 0.5, -0.1, 32.0)).is_err());
+		assert!(catch_unwind(|| Token::new(&outcome, 42, 4.4, 0.5, f64::INFINITY, 32.0)).is_err());
+		assert!(catch_unwind(|| Token::new(&outcome, 42, 4.4, 0.5, f64::NAN, 32.0)).is_err());
+		assert!(catch_unwind(|| Token::new(&outcome, 42, 4.4, 0.5, 1.1, 32.0)).is_err());
+		assert!(catch_unwind(|| Token::new(&outcome, 42, 4.4, 0.5, -0.1, 32.0)).is_err());
 
-		assert!(
-			catch_unwind(|| Token::new(42, &outcome, 42, 4.4, 0.5, 0.5, f32::INFINITY)).is_err()
-		);
-		assert!(catch_unwind(|| Token::new(42, &outcome, 42, 4.4, 0.5, 0.5, f32::NAN)).is_err());
-		assert!(catch_unwind(|| Token::new(42, &outcome, 42, 4.4, 0.5, 0.5, 0.0)).is_err());
-	}
-
-	#[test]
-	fn id() {
-		let outcome = Outcome::default();
-		let fixture = Token::new(42, &outcome, 8, 50.0, 0.5, 0.6, 12.0);
-
-		assert_eq!(42, fixture.id());
+		assert!(catch_unwind(|| Token::new(&outcome, 42, 4.4, 0.5, 0.5, f32::INFINITY)).is_err());
+		assert!(catch_unwind(|| Token::new(&outcome, 42, 4.4, 0.5, 0.5, f32::NAN)).is_err());
+		assert!(catch_unwind(|| Token::new(&outcome, 42, 4.4, 0.5, 0.5, 0.0)).is_err());
 	}
 
 	#[test]
 	fn check_attack() {
 		let outcome = Outcome::default();
-		let fixture = Token::new(42, &outcome, 8, 50.0, 0.5, 0.25, 12.0);
+		let fixture = Token::new(&outcome, 8, 50.0, 0.5, 0.25, 12.0);
 		let mut rng = rand::rng();
 
 		let mut cnt = 0usize;
@@ -148,7 +151,7 @@ mod tests {
 	#[test]
 	fn check_dodge() {
 		let outcome = Outcome::default();
-		let fixture = Token::new(42, &outcome, 8, 50.0, 0.75, 0.25, 12.0);
+		let fixture = Token::new(&outcome, 8, 50.0, 0.75, 0.25, 12.0);
 		let mut rng = rand::rng();
 
 		let mut cnt = 0usize;
@@ -165,7 +168,7 @@ mod tests {
 	#[test]
 	fn set_damage() {
 		let outcome = Outcome::default();
-		let mut fixture = Token::new(42, &outcome, 8, 50.0, 0.75, 0.25, 12.0);
+		let mut fixture = Token::new(&outcome, 8, 50.0, 0.75, 0.25, 12.0);
 
 		for _ in 0..49 {
 			assert!(!fixture.set_damage(1.0));
@@ -181,7 +184,7 @@ mod tests {
 	#[test]
 	fn outcome() {
 		let outcome = Outcome::default();
-		let fixture = Token::new(42, &outcome, 8, 50.0, 0.75, 0.25, 12.0);
+		let fixture = Token::new(&outcome, 8, 50.0, 0.75, 0.25, 12.0);
 
 		assert!(eq(&outcome, fixture.outcome()));
 	}
