@@ -1,5 +1,3 @@
-use anyhow::{Result, bail};
-
 pub const STATUS_THRESHOLD: u8 = 8;
 
 pub struct Status {
@@ -11,34 +9,34 @@ pub struct Status {
 }
 
 impl Status {
-	pub fn try_new(accuracy: u8, agility: u8, dodge: u8, muscular: u8, bulk: u8) -> Result<Self> {
+	pub fn try_new(accuracy: u8, agility: u8, dodge: u8, muscular: u8, bulk: u8) -> Self {
 		if accuracy >= STATUS_THRESHOLD {
-			bail!("Accuracy must satisfy 0 <= x < 8.")
+			panic!("Accuracy must satisfy 0 <= x < 8.")
 		}
 
 		if agility >= STATUS_THRESHOLD {
-			bail!("Agility must satisfy 0 <= x < 8.")
+			panic!("Agility must satisfy 0 <= x < 8.")
 		}
 
 		if dodge >= STATUS_THRESHOLD {
-			bail!("Dodge must satisfy 0 <= x < 8.")
+			panic!("Dodge must satisfy 0 <= x < 8.")
 		}
 
 		if muscular >= STATUS_THRESHOLD {
-			bail!("Muscular must satisfy 0 <= x < 8.")
+			panic!("Muscular must satisfy 0 <= x < 8.")
 		}
 
 		if bulk >= STATUS_THRESHOLD {
-			bail!("Bulk must satisfy 0 <= x < 8.")
+			panic!("Bulk must satisfy 0 <= x < 8.")
 		}
 
-		Ok(Self {
+		Self {
 			accuracy,
 			agility,
 			dodge,
 			muscular,
 			bulk,
-		})
+		}
 	}
 
 	pub fn accuracy(&self) -> u8 {
@@ -65,21 +63,22 @@ impl Status {
 #[cfg(test)]
 mod tests {
 	use super::*;
+	use std::panic::catch_unwind;
 
 	#[test]
 	fn try_new() {
-		let fixture = Status::try_new(1, 2, 3, 4, 5).unwrap();
+		let fixture = Status::try_new(1, 2, 3, 4, 5);
 		assert_eq!(fixture.accuracy, 1);
 		assert_eq!(fixture.agility, 2);
 		assert_eq!(fixture.dodge, 3);
 		assert_eq!(fixture.muscular, 4);
 		assert_eq!(fixture.bulk, 5);
 
-		assert!(Status::try_new(8, 0, 0, 0, 0).is_err());
-		assert!(Status::try_new(0, 8, 0, 0, 0).is_err());
-		assert!(Status::try_new(0, 0, 8, 0, 0).is_err());
-		assert!(Status::try_new(0, 0, 0, 8, 0).is_err());
-		assert!(Status::try_new(0, 0, 0, 0, 8).is_err());
+		assert!(catch_unwind(|| Status::try_new(8, 0, 0, 0, 0)).is_err());
+		assert!(catch_unwind(|| Status::try_new(0, 8, 0, 0, 0)).is_err());
+		assert!(catch_unwind(|| Status::try_new(0, 0, 8, 0, 0)).is_err());
+		assert!(catch_unwind(|| Status::try_new(0, 0, 0, 8, 0)).is_err());
+		assert!(catch_unwind(|| Status::try_new(0, 0, 0, 0, 8)).is_err());
 	}
 
 	#[test]

@@ -4,6 +4,5 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-share-lib={path = "../share-lib"}
-field={path = "../field"}
-player={path = "../player"}
+field = { path = "../field" }
+player = { path = "../player" }

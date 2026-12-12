@@ -71,7 +71,7 @@ impl Token<'_> {
 	}
 
 	pub fn outcome(&self) -> &Outcome {
-		todo!()
+		self.outcome
 	}
 }
 
@@ -179,5 +179,10 @@ mod tests {
 	}
 
 	#[test]
-	fn outcome() {}
+	fn outcome() {
+		let outcome = Outcome::default();
+		let fixture = Token::new(42, &outcome, 8, 50.0, 0.75, 0.25, 12.0);
+
+		assert!(eq(&outcome, fixture.outcome()));
+	}
 }

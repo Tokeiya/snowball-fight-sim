@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-driver={path = "../driver"}
-field={path = "../field"}
-player={path = "../player"}
-share-lib={path = "../share-lib"}
+driver = { path = "../driver" }
+field = { path = "../field" }
+player = { path = "../player" }
+
