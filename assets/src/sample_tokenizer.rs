@@ -1,4 +1,5 @@
-use crate::character::{Outcome, Status};
+use crate::character::Status;
+use crate::matching::Token;
 
 pub struct Tokenizer;
 
@@ -8,11 +9,8 @@ const INTERVAL: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
 const HP: [f32; 8] = [10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0];
 const ATTACK: [f32; 8] = [5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0];
 impl super::matching::Tokenizer for Tokenizer {
-	type Token<'a> = super::matching::Token<'a>;
-
-	fn tokenize<'a>(&mut self, status: &Status, outcome: &'a Outcome) -> Self::Token<'a> {
-		Self::Token::new(
-			outcome,
+	fn tokenize(&self, status: &Status) -> super::matching::Token {
+		Token::new(
 			INTERVAL[status.agility() as usize],
 			HP[status.bulk() as usize],
 			DODGE[status.dodge() as usize],
@@ -26,20 +24,17 @@ impl super::matching::Tokenizer for Tokenizer {
 mod tests {
 	use super::*;
 	use crate::matching::Tokenizer as _;
-	use std::ptr::eq;
 	
 	#[test]
 	fn tokenize() {
-		let mut fixture = Tokenizer;
+		let fixture = Tokenizer;
 
 		// Accuracy
 		for i in 0u8..8 {
-			let outcome = Outcome::default();
 			let status = Status::new(i, 1, 2, 3, 4);
 
-			let token = fixture.tokenize(&status, &outcome);
+			let token = fixture.tokenize(&status);
 
-			assert!(eq(token.outcome(), &outcome));
 			assert_eq!(token.accuracy_ratio().p(), ACCURACY[i as usize]);
 			assert_eq!(token.dodge_ratio().p(), DODGE[2]);
 			assert_eq!(token.interval(), INTERVAL[1]);
@@ -49,12 +44,10 @@ mod tests {
 
 		// Agility
 		for i in 0u8..8 {
-			let outcome = Outcome::default();
 			let status = Status::new(0, i, 2, 3, 4);
 
-			let token = fixture.tokenize(&status, &outcome);
+			let token = fixture.tokenize(&status);
 
-			assert!(eq(token.outcome(), &outcome));
 			assert_eq!(token.accuracy_ratio().p(), ACCURACY[0]);
 			assert_eq!(token.dodge_ratio().p(), DODGE[2]);
 			assert_eq!(token.interval(), INTERVAL[i as usize]);
@@ -64,12 +57,10 @@ mod tests {
 
 		// Dodge
 		for i in 0u8..8 {
-			let outcome = Outcome::default();
 			let status = Status::new(0, 1, i, 3, 4);
 
-			let token = fixture.tokenize(&status, &outcome);
+			let token = fixture.tokenize(&status);
 
-			assert!(eq(token.outcome(), &outcome));
 			assert_eq!(token.accuracy_ratio().p(), ACCURACY[0]);
 			assert_eq!(token.dodge_ratio().p(), DODGE[i as usize]);
 			assert_eq!(token.interval(), INTERVAL[1]);
@@ -79,12 +70,10 @@ mod tests {
 
 		// Muscular
 		for i in 0u8..8 {
-			let outcome = Outcome::default();
 			let status = Status::new(0, 1, 2, i, 4);
 
-			let token = fixture.tokenize(&status, &outcome);
+			let token = fixture.tokenize(&status);
 
-			assert!(eq(token.outcome(), &outcome));
 			assert_eq!(token.accuracy_ratio().p(), ACCURACY[0]);
 			assert_eq!(token.dodge_ratio().p(), DODGE[2]);
 			assert_eq!(token.interval(), INTERVAL[1]);
@@ -94,12 +83,10 @@ mod tests {
 
 		// Bulk
 		for i in 0u8..8 {
-			let outcome = Outcome::default();
 			let status = Status::new(0, 1, 2, 3, i);
 
-			let token = fixture.tokenize(&status, &outcome);
+			let token = fixture.tokenize(&status);
 
-			assert!(eq(token.outcome(), &outcome));
 			assert_eq!(token.accuracy_ratio().p(), ACCURACY[0]);
 			assert_eq!(token.dodge_ratio().p(), DODGE[2]);
 			assert_eq!(token.interval(), INTERVAL[1]);
