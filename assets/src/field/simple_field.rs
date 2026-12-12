@@ -1,10 +1,10 @@
-use rand::Rng;
 use crate::character::Character;
 use crate::matching::Tokenizer;
+use rand::Rng;
 
-struct Field;
+pub struct Field;
 
-impl super::field::Field for Field{
+impl super::field::Field for Field {
 	fn battle(
 		&self,
 		rng: &mut impl Rng,
@@ -14,20 +14,20 @@ impl super::field::Field for Field{
 	) {
 		let mut l = tokenizer.tokenize(left.status());
 		let mut r = tokenizer.tokenize(right.status());
-		
+
 		loop {
 			if l.tick() {
 				if l.check_attack(rng) && r.check_dodge(rng) {
 					r.set_damage(&l);
 				}
 			}
-			
+
 			if r.tick() {
 				if r.check_attack(rng) && l.check_dodge(rng) {
 					l.set_damage(&r);
 				}
 			}
-			
+
 			match (l.is_alive(), r.is_alive()) {
 				(true, true) => continue,
 				(true, false) => {
