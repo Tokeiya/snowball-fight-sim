@@ -68,6 +68,10 @@ impl Token {
 
 		self.hit_point > 0.0
 	}
+
+	pub fn is_alive(&self) -> bool {
+		self.hit_point > 0.0
+	}
 }
 
 #[cfg(test)]
@@ -163,19 +167,22 @@ mod tests {
 	}
 
 	#[test]
-	fn set_damage() {
+	fn set_damage_is_alive() {
 		let mut fixture = Token::new(8, 50.0, 0.75, 0.25, 12.0);
 		let opponent = Token::new(8, 50.0, 0.75, 0.25, 1.0);
 		for _ in 0..49 {
 			assert!(fixture.set_damage(&opponent));
+			assert!(fixture.is_alive())
 		}
 
 		for _ in 0..50 {
 			assert!(!fixture.set_damage(&opponent), "{}", fixture.hit_point);
+			assert!(!fixture.is_alive())
 		}
 
 		fixture.hit_point = f32::NEG_INFINITY;
-		assert!(!fixture.set_damage(&opponent))
+		assert!(!fixture.set_damage(&opponent));
+		assert!(!fixture.is_alive());
 	}
 
 	#[test]
@@ -203,9 +210,9 @@ mod tests {
 				if i == 0 {
 					continue;
 				}
-				assert!(fixture.tick(), "{}", i)
+				assert!(fixture.tick(), "{}", i);
 			} else {
-				assert!(!fixture.tick())
+				assert!(!fixture.tick());
 			}
 		}
 	}
