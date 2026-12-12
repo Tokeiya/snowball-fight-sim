@@ -1,4 +1,4 @@
-use super::character_outcome::Outcome;
+use crate::character::Outcome;
 use rand::prelude::*;
 use rand_distr::num_traits::float::FloatCore;
 use rand_distr::{Bernoulli, Distribution};
