@@ -63,13 +63,10 @@ impl Token {
 		self.dodge_ratio.sample(rng)
 	}
 
-	pub fn set_damage(&mut self, value: f32) -> bool {
-		if value < 0.0 || !value.is_finite() {
-			panic!("Invalid damage value");
-		}
+	pub fn set_damage(&mut self, opponent: &Token) -> bool {
+		self.hit_point -= opponent.attack;
 
-		self.hit_point -= value;
-		self.hit_point <= 0.0
+		self.hit_point > 0.0
 	}
 }
 
@@ -103,7 +100,7 @@ pub mod test_helper {
 #[cfg(test)]
 mod tests {
 	use super::*;
-	use std::panic::{AssertUnwindSafe, catch_unwind};
+	use std::panic::catch_unwind;
 	#[test]
 	fn try_new() {
 		let fixture = Token::new(8, 50.0, 0.5, 0.6, 12.0);
@@ -168,16 +165,17 @@ mod tests {
 	#[test]
 	fn set_damage() {
 		let mut fixture = Token::new(8, 50.0, 0.75, 0.25, 12.0);
-
+		let opponent = Token::new(8, 50.0, 0.75, 0.25, 1.0);
 		for _ in 0..49 {
-			assert!(!fixture.set_damage(1.0));
+			assert!(fixture.set_damage(&opponent));
 		}
 
 		for _ in 0..50 {
-			assert!(fixture.set_damage(1.0));
+			assert!(!fixture.set_damage(&opponent), "{}", fixture.hit_point);
 		}
 
-		assert!(catch_unwind(AssertUnwindSafe(|| fixture.set_damage(-0.1))).is_err());
+		fixture.hit_point = f32::NEG_INFINITY;
+		assert!(!fixture.set_damage(&opponent))
 	}
 
 	#[test]
