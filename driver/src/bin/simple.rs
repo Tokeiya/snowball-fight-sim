@@ -1,5 +1,6 @@
 use assets::character::*;
 use assets::matching::Tokenizer as _;
+use rayon::prelude::*;
 
 fn generate() -> Vec<Character> {
 	let mut vec = Vec::<Character>::new();
@@ -28,6 +29,32 @@ fn generate() -> Vec<Character> {
 	vec
 }
 
+struct Indexes {
+	pub left: usize,
+	pub right: usize,
+}
+
+struct IndexIter {
+	left: usize,
+	right: usize,
+}
+
+impl Default for IndexIter {
+	fn default() -> Self {
+		Self {
+			left: usize::MAX,
+			right: usize::MAX,
+		}
+	}
+}
+
+fn par_combinations(len: usize) -> impl ParallelIterator<Item = Indexes> {
+	(0..len).into_par_iter().flat_map(move |left| {
+		((left + 1)..len)
+			.into_par_iter()
+			.map(move |right| Indexes { left, right })
+	})
+}
 fn main() {
 	println!("{}", generate().len())
 }
@@ -39,6 +66,8 @@ mod tests {
 	#[test]
 	fn generate_test() {
 		let actual = generate();
+
+		println!("{}", actual.len());
 
 		for elem in actual.iter() {
 			let sum = elem.status().bulk()
