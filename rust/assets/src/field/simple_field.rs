@@ -17,7 +17,7 @@ impl super::field::Field for Field {
 
 		loop {
 			if l.tick() {
-				if l.check_attack(rng) && r.check_dodge(rng) {
+				if l.check_attack(rng) && !r.check_dodge(rng) {
 					r.set_damage(&l);
 				}
 			}
