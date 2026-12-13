@@ -31,6 +31,11 @@ impl Character {
 
 	pub fn write_header(writer: &mut impl Encoder) -> ToDsvResult<(), std::io::Error> {
 		writer.write_str_field("id")?;
+		writer.write_str_field("accuracy")?;
+		writer.write_str_field("agility")?;
+		writer.write_str_field("dodge")?;
+		writer.write_str_field("muscular")?;
+		writer.write_str_field("bulk")?;
 		writer.write_str_field("wins")?;
 		writer.write_str_field("draws")?;
 		writer.write_str_field("losses")?;
@@ -45,6 +50,13 @@ impl ToDsv for Character {
 
 	fn to_dsv<T: Encoder>(&self, writer: &mut T) -> ToDsvResult<(), Self::Error> {
 		writer.write_value_field(&self.id)?;
+
+		writer.write_value_field(&self.status.accuracy())?;
+		writer.write_value_field(&self.status.agility())?;
+		writer.write_value_field(&self.status.dodge())?;
+		writer.write_value_field(&self.status.muscular())?;
+		writer.write_value_field(&self.status.bulk())?;
+
 		writer.write_value_field(&self.outcome.wins())?;
 		writer.write_value_field(&self.outcome.draws())?;
 		writer.write_value_field(&self.outcome.losses())?;
