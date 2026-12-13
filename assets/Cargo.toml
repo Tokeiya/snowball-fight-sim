@@ -7,3 +7,4 @@ edition = "2024"
 
 rand = "*"
 rand_distr = "*"
+dsv_writer = { git = "https://github.com/Tokeiya/dsv_writer.git" }

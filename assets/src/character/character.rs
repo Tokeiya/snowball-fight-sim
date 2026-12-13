@@ -1,5 +1,6 @@
 use super::outcome::Outcome;
 use super::status::Status;
+use dsv_writer::{Encoder, ToDsv, ToDsvResult};
 
 pub struct Character {
 	id: u32,
@@ -27,12 +28,36 @@ impl Character {
 	pub fn status(&self) -> &Status {
 		&self.status
 	}
+
+	pub fn write_header(writer: &mut impl Encoder) -> ToDsvResult<(), std::io::Error> {
+		writer.write_str_field("id")?;
+		writer.write_str_field("wins")?;
+		writer.write_str_field("draws")?;
+		writer.write_str_field("losses")?;
+		writer.end_of_record()?;
+
+		Ok(())
+	}
+}
+
+impl ToDsv for Character {
+	type Error = std::io::Error;
+
+	fn to_dsv<T: Encoder>(&self, writer: &mut T) -> ToDsvResult<(), Self::Error> {
+		writer.write_value_field(&self.id)?;
+		writer.write_value_field(&self.outcome.wins())?;
+		writer.write_value_field(&self.outcome.draws())?;
+		writer.write_value_field(&self.outcome.losses())?;
+		writer.end_of_record()?;
+
+		Ok(())
+	}
 }
 
 #[cfg(test)]
 mod tests {
 	use super::*;
-
+	
 	#[test]
 	fn new() {
 		let fixture = Character::new(42, Outcome::default(), Status::new(1, 2, 3, 4, 5));
