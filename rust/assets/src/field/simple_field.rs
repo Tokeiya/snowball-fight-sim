@@ -23,7 +23,7 @@ impl super::field::Field for Field {
 			}
 
 			if r.tick() {
-				if r.check_attack(rng) && l.check_dodge(rng) {
+				if r.check_attack(rng) && !l.check_dodge(rng) {
 					l.set_damage(&r);
 				}
 			}
