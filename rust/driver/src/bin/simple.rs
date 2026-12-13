@@ -47,7 +47,7 @@ fn main() {
 		let mut t = Tokenizer;
 		let f = SimpleField;
 
-		for _ in 0..10 {
+		for _ in 0..1000 {
 			f.battle(&mut rng, &l, &r, &mut t);
 		}
 
