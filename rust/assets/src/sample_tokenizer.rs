@@ -31,67 +31,69 @@ mod tests {
 
 		// Accuracy
 		for i in 0u8..8 {
-			let status = Status::new(i, 1, 2, 3, 4);
-
+			let agi=7-i;
+			let status = Status::new(i, agi, 6, 7,5);
 			let token = fixture.tokenize(&status);
 
 			assert_eq!(token.accuracy_ratio().p(), ACCURACY[i as usize]);
-			assert_eq!(token.dodge_ratio().p(), DODGE[2]);
-			assert_eq!(token.interval(), INTERVAL[1]);
-			assert_eq!(token.hit_point(), HP[4]);
-			assert_eq!(token.attack(), ATTACK[3]);
+			assert_eq!(token.dodge_ratio().p(), DODGE[6]);
+			assert_eq!(token.interval(), INTERVAL[agi as usize]);
+			assert_eq!(token.hit_point(), HP[5]);
+			assert_eq!(token.attack(), ATTACK[7]);
 		}
 
 		// Agility
 		for i in 0u8..8 {
-			let status = Status::new(0, i, 2, 3, 4);
-
+			let acq=7-i;
+			let status = Status::new(acq, i, 6, 7, 5);
 			let token = fixture.tokenize(&status);
 
-			assert_eq!(token.accuracy_ratio().p(), ACCURACY[0]);
-			assert_eq!(token.dodge_ratio().p(), DODGE[2]);
+			assert_eq!(token.accuracy_ratio().p(), ACCURACY[acq as usize]);
+			assert_eq!(token.dodge_ratio().p(), DODGE[6]);
 			assert_eq!(token.interval(), INTERVAL[i as usize]);
-			assert_eq!(token.hit_point(), HP[4]);
-			assert_eq!(token.attack(), ATTACK[3]);
+			assert_eq!(token.hit_point(), HP[5]);
+			assert_eq!(token.attack(), ATTACK[7]);
 		}
 
 		// Dodge
 		for i in 0u8..8 {
-			let status = Status::new(0, 1, i, 3, 4);
-
+			let acq=7-i;
+			let status = Status::new(acq, 5, i, 6, 7);
 			let token = fixture.tokenize(&status);
 
-			assert_eq!(token.accuracy_ratio().p(), ACCURACY[0]);
+			assert_eq!(token.accuracy_ratio().p(), ACCURACY[acq as usize]);
 			assert_eq!(token.dodge_ratio().p(), DODGE[i as usize]);
-			assert_eq!(token.interval(), INTERVAL[1]);
-			assert_eq!(token.hit_point(), HP[4]);
-			assert_eq!(token.attack(), ATTACK[3]);
+			assert_eq!(token.interval(), INTERVAL[5]);
+			assert_eq!(token.hit_point(), HP[7]);
+			assert_eq!(token.attack(), ATTACK[6]);
 		}
 
 		// Muscular
 		for i in 0u8..8 {
-			let status = Status::new(0, 1, 2, i, 4);
+			let acq=7-i;
+			let status = Status::new(acq, 5, 6, i, 7);
 
 			let token = fixture.tokenize(&status);
 
-			assert_eq!(token.accuracy_ratio().p(), ACCURACY[0]);
-			assert_eq!(token.dodge_ratio().p(), DODGE[2]);
-			assert_eq!(token.interval(), INTERVAL[1]);
-			assert_eq!(token.hit_point(), HP[4]);
+			assert_eq!(token.accuracy_ratio().p(), ACCURACY[acq as usize]);
+			assert_eq!(token.dodge_ratio().p(), DODGE[6]);
+			assert_eq!(token.interval(), INTERVAL[5]);
+			assert_eq!(token.hit_point(), HP[7]);
 			assert_eq!(token.attack(), ATTACK[i as usize]);
 		}
 
 		// Bulk
 		for i in 0u8..8 {
-			let status = Status::new(0, 1, 2, 3, i);
+			let acq=7-i;
+			let status = Status::new(acq, 5, 6, 7, i);
 
 			let token = fixture.tokenize(&status);
 
-			assert_eq!(token.accuracy_ratio().p(), ACCURACY[0]);
-			assert_eq!(token.dodge_ratio().p(), DODGE[2]);
-			assert_eq!(token.interval(), INTERVAL[1]);
+			assert_eq!(token.accuracy_ratio().p(), ACCURACY[acq as usize]);
+			assert_eq!(token.dodge_ratio().p(), DODGE[6]);
+			assert_eq!(token.interval(), INTERVAL[5]);
 			assert_eq!(token.hit_point(), HP[i as usize]);
-			assert_eq!(token.attack(), ATTACK[3]);
+			assert_eq!(token.attack(), ATTACK[7]);
 		}
 	}
 }
