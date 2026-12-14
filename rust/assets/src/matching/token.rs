@@ -200,7 +200,8 @@ mod tests {
 		}
 
 		let mut fixture = Token::new(0, 50.0, 0.75, 0.25, 12.0);
-		for i in 0..0xff_ff {
+		
+		for _ in 0..0xff_ff {
 			assert!(fixture.tick())
 		}
 

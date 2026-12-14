@@ -1,10 +1,8 @@
 use assets::character::*;
 use assets::field::*;
-use assets::matching::Tokenizer as _;
 use assets::sample_tokenizer::Tokenizer;
 use driver::round_robbin::RoundRobbin;
 use dsv_writer::{NewLine, ToDsv};
-use rand::prelude::*;
 use rand::rng;
 use rayon::prelude::*;
 use std::fs::File;

@@ -1,5 +1,3 @@
-use rayon::iter::plumbing::{Folder, UnindexedConsumer, UnindexedProducer};
-use rayon::prelude::*;
 
 pub struct RoundRobbin<'a, T: Sync + 'a> {
 	scr: &'a [T],

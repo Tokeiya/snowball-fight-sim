@@ -19,17 +19,29 @@ impl Outcome {
 	pub fn losses(&self) -> u32 {
 		self.losses.load(Ordering::Relaxed)
 	}
+	
+	pub fn add_wins(&self,value:u32)->u32{
+		self.wins.fetch_add(value,Ordering::Relaxed).wrapping_add(value)
+	}
+	
+	pub fn add_draws(&self,value:u32)->u32{
+		self.draws.fetch_add(value,Ordering::Relaxed).wrapping_add(value)
+	}
+	
+	pub fn add_losses(&self,value:u32)->u32{
+		self.losses.fetch_add(value,Ordering::Relaxed).wrapping_add(value)
+	}
 
 	pub fn increment_wins(&self) -> u32 {
-		self.wins.fetch_add(1, Ordering::Relaxed).wrapping_add(1)
+		self.add_wins(1)
 	}
 
 	pub fn increment_draws(&self) -> u32 {
-		self.draws.fetch_add(1, Ordering::Relaxed).wrapping_add(1)
+		self.add_draws(1)
 	}
 
 	pub fn increment_losses(&self) -> u32 {
-		self.losses.fetch_add(1, Ordering::Relaxed).wrapping_add(1)
+		self.add_losses(1)
 	}
 }
 
@@ -110,5 +122,29 @@ mod tests {
 			assert_eq!(i, fixture.losses.load(Ordering::Relaxed));
 			assert_eq!(fixture.increment_losses(), i + 1);
 		}
+	}
+	
+	#[test]
+	fn add_wins() {
+		let fixture=fixture();
+		
+		assert_eq!(fixture.add_wins(20),20);
+		assert_eq!(fixture.add_wins(42),62);
+	}
+	
+	#[test]
+	fn add_draws() {
+		let fixture=fixture();
+
+		assert_eq!(fixture.add_draws(20),20);
+		assert_eq!(fixture.add_draws(42),62);
+	}
+	
+	#[test]
+	fn add_losses() {
+		let fixture=fixture();
+		
+		assert_eq!(fixture.add_losses(20),20);
+		assert_eq!(fixture.add_losses(42),62);
 	}
 }
