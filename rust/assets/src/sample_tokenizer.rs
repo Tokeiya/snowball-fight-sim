@@ -5,7 +5,7 @@ pub struct Tokenizer;
 
 const ACCURACY: [f64; 8] = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8];
 const DODGE: [f64; 8] = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8];
-const INTERVAL: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
+const INTERVAL: [u8; 8] = [8, 7, 6, 5, 4, 3, 2, 1];
 const HP: [f32; 8] = [10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0];
 const ATTACK: [f32; 8] = [5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0];
 impl super::matching::Tokenizer for Tokenizer {
@@ -24,7 +24,7 @@ impl super::matching::Tokenizer for Tokenizer {
 mod tests {
 	use super::*;
 	use crate::matching::Tokenizer as _;
-	
+
 	#[test]
 	fn tokenize() {
 		let fixture = Tokenizer;
