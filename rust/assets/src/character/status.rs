@@ -1,5 +1,5 @@
 pub const STATUS_THRESHOLD: u8 = 8;
-pub const TOTAL_STATUS: u8 = 25;
+pub const TOTAL_STATUS: u8 = 20;
 
 pub struct Status {
 	accuracy: u8,
