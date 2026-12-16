@@ -2,11 +2,33 @@ use assets::character::*;
 use assets::field::*;
 use assets::sample_tokenizer::Tokenizer;
 use driver::round_robbin::RoundRobbin;
-use dsv_writer::{NewLine, ToDsv};
+use dsv_writer::{Encoder, NewLine, ToDsv, ToDsvResult};
 use rand::rng;
 use rayon::prelude::*;
 use std::fs::File;
 use std::sync::atomic::{AtomicUsize, Ordering};
+
+struct MatchOutcome{
+	left_id:u32,
+	right_id:u32,
+	left_wins:u16,
+	right_wins:u16,
+	draws:u16
+}
+
+impl dsv_writer::ToDsv for MatchOutcome{
+	type Error = std::io::Error;
+	
+	fn to_dsv<T: Encoder>(&self, writer: &mut T) -> ToDsvResult<(), Self::Error> {
+		writer.write_value_field(&self.left_id)?;
+		writer.write_value_field(&self.right_id)?;
+		writer.write_value_field(&self.left_wins)?;
+		writer.write_value_field(&self.right_wins)?;
+		writer.write_value_field(&self.draws)?;
+		Ok(())
+	}
+}
+
 
 fn generate() -> Vec<Character> {
 	let mut vec = Vec::<Character>::new();
@@ -36,6 +58,18 @@ fn generate() -> Vec<Character> {
 }
 
 fn main() {
+	let mut wtr=dsv_writer::RawWriter::try_new(File::create("result.tsv").unwrap(),'\t',NewLine::Lf).unwrap();
+	wtr.write_str_field("left_id").unwrap();
+	wtr.write_str_field("right_id").unwrap();
+	wtr.write_str_field("left_wins").unwrap();
+	wtr.write_str_field("right_wins").unwrap();
+	wtr.write_str_field("draws").unwrap();
+	
+	wtr.end_of_record().unwrap();
+	
+	let mut wtr=dsv_writer::share_writer::ShareWriter::<MatchOutcome>::new(wtr,1000);
+	
+	
 	let scr = generate();
 	let round = RoundRobbin::new(scr.as_slice());
 	let cnt = AtomicUsize::default();
@@ -44,11 +78,26 @@ fn main() {
 		let mut rng = rng();
 		let mut t = Tokenizer;
 		let f = SimpleField;
+		
+		let mut outcome=MatchOutcome{
+			left_id:l.id(),
+			right_id:r.id(),
+			left_wins:0,
+			right_wins:0,
+			draws:0
+		};
 
 		for _ in 0..1000 {
-			f.battle(&mut rng, &l, &r, &mut t);
+			let winner=f.battle(&mut rng, &l, &r, &mut t);
+			
+			match winner {
+				Winner::Left => {outcome.left_wins+=1},
+				Winner::Right => {outcome.right_wins+=1}
+				Winner::Draw => {outcome.draws+=1}
+			}
 		}
-
+		
+		wtr.tx().send(outcome).unwrap();
 		let c = cnt.fetch_add(1, Ordering::Relaxed);
 
 		if c & 0x1f_ff == 0 {
@@ -64,6 +113,8 @@ fn main() {
 	for elem in scr.iter() {
 		elem.to_dsv(&mut writer).unwrap();
 	}
+	
+	wtr.dispose();
 }
 
 #[cfg(test)]
