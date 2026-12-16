@@ -1,4 +1,4 @@
 .venv
-*.sqlite3
-*.tsv
+**/*.sqlite3
+**/*.tsv
 
