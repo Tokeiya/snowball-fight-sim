@@ -12,28 +12,28 @@ pub struct Status {
 impl Status {
 	pub fn new(accuracy: u8, agility: u8, dodge: u8, muscular: u8, bulk: u8) -> Self {
 		if accuracy >= STATUS_THRESHOLD {
-			panic!("Accuracy must satisfy 5 <= x < 8.")
+			panic!("Accuracy must satisfy 0 <= x < 8.")
 		}
 
 		if agility >= STATUS_THRESHOLD {
-			panic!("Agility must satisfy 5 <= x < 8.")
+			panic!("Agility must satisfy 0 <= x < 8.")
 		}
 
 		if dodge >= STATUS_THRESHOLD {
-			panic!("Dodge must satisfy 5 <= x < 8.")
+			panic!("Dodge must satisfy 0 <= x < 8.")
 		}
 
 		if muscular >= STATUS_THRESHOLD {
-			panic!("Muscular must satisfy 5 <= x < 8.")
+			panic!("Muscular must satisfy 0 <= x < 8.")
 		}
 
 		if bulk >= STATUS_THRESHOLD {
-			panic!("Bulk must satisfy 5 <= x < 8.")
+			panic!("Bulk must satisfy 0 <= x < 8.")
 		}
 
 		if accuracy + agility + dodge + muscular + bulk != TOTAL_STATUS {
 			panic!(
-				"Accuracy, Agility, Dodge, Muscular, and Bulk must satisfy 5 <= x < 8 and sum to eq 25."
+				"Accuracy, Agility, Dodge, Muscular, and Bulk must satisfy 0 <= x < 8 and sum to eq 20."
 			)
 		}
 
@@ -74,12 +74,12 @@ mod tests {
 	
 	#[test]
 	fn new() {
-		let fixture = Status::new(6, 7, 3, 4, 5);
-		assert_eq!(fixture.accuracy, 6);
-		assert_eq!(fixture.agility, 7);
-		assert_eq!(fixture.dodge, 3);
-		assert_eq!(fixture.muscular, 4);
-		assert_eq!(fixture.bulk, 5);
+		let fixture = Status::new(0, 3, 4, 6, 7);
+		assert_eq!(fixture.accuracy, 0);
+		assert_eq!(fixture.agility, 3);
+		assert_eq!(fixture.dodge, 4);
+		assert_eq!(fixture.muscular, 6);
+		assert_eq!(fixture.bulk, 7);
 
 		assert!(catch_unwind(|| Status::new(8, 5, 5, 5, 5)).is_err());
 		assert!(catch_unwind(|| Status::new(5, 8, 5, 5, 5)).is_err());
@@ -87,7 +87,7 @@ mod tests {
 		assert!(catch_unwind(|| Status::new(5, 5, 5, 8, 5)).is_err());
 		assert!(catch_unwind(|| Status::new(5, 5, 5, 5, 8)).is_err());
 
-		_ = Status::new(5, 5, 5, 5, 5);
+		_ = Status::new(4, 4, 4, 4, 4);
 
 		assert!(catch_unwind(|| Status::new(7, 7, 7, 7, 7)).is_err())
 	}
