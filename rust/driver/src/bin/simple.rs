@@ -31,7 +31,7 @@ fn generate() -> Vec<Character> {
 			}
 		}
 	}
-
+	println!("{}",vec.len());
 	vec
 }
 
@@ -52,7 +52,7 @@ fn main() {
 		let c = cnt.fetch_add(1, Ordering::Relaxed);
 
 		if c & 0x1f_ff == 0 {
-			println!("{c}/428_275 {:.2}%", (c as f64) / 428275.0 * 100.0);
+			println!("{c}/2_476_425 {:.2}%", (c as f64) / 2476425.0 * 100.0);
 		}
 	});
 
