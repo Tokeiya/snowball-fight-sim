@@ -87,7 +87,7 @@ fn main() {
 			draws:0
 		};
 
-		for _ in 0..1000 {
+		for _ in 0..10_000 {
 			let winner=f.battle(&mut rng, &l, &r, &mut t);
 			
 			match winner {
