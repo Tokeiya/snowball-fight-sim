@@ -70,7 +70,8 @@ fn main() {
 	
 	let arg=Args::parse();
 	
-	let mut wtr=dsv_writer::RawWriter::try_new(File::create("players_outcome.tsv").unwrap(),'\t',NewLine::Lf).unwrap();
+	
+	let mut wtr=dsv_writer::RawWriter::try_new(File::create(format!("outcomes_{}.tsv",arg.iteration)).unwrap(),'\t',NewLine::Lf).unwrap();
 	wtr.write_str_field("left_id").unwrap();
 	wtr.write_str_field("right_id").unwrap();
 	wtr.write_str_field("left_wins").unwrap();
@@ -85,7 +86,7 @@ fn main() {
 	let round = RoundRobbin::new(scr.as_slice());
 	let cnt = AtomicUsize::default();
 	
-	let ttl=2226usize;
+	let ttl=2_476_245usize;
 	
 	round.par_bridge().for_each(|(l, r)| {
 		let mut rng = rng();
@@ -118,7 +119,7 @@ fn main() {
 		}
 	});
 	
-	let file = File::create("players.tsv").unwrap();
+	let file = File::create( format!("players_{}.tsv",arg.iteration)).unwrap();
 	let mut writer = dsv_writer::RawWriter::try_new(file, '\t', NewLine::Lf).unwrap();
 	
 	Character::write_header(&mut writer).unwrap();
