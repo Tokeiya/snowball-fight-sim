@@ -7,6 +7,15 @@ use rand::rng;
 use rayon::prelude::*;
 use std::fs::File;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use clap::Parser;
+
+#[derive(Parser,Debug)]
+#[command(version,about,long_about=None)]
+pub struct Args{
+	#[arg(short,long)]
+	pub iteration:usize
+}
+
 
 struct MatchOutcome{
 	left_id:u32,
@@ -58,7 +67,10 @@ fn generate() -> Vec<Character> {
 }
 
 fn main() {
-	let mut wtr=dsv_writer::RawWriter::try_new(File::create("result.tsv").unwrap(),'\t',NewLine::Lf).unwrap();
+	
+	let arg=Args::parse();
+	
+	let mut wtr=dsv_writer::RawWriter::try_new(File::create("players_outcome.tsv").unwrap(),'\t',NewLine::Lf).unwrap();
 	wtr.write_str_field("left_id").unwrap();
 	wtr.write_str_field("right_id").unwrap();
 	wtr.write_str_field("left_wins").unwrap();
@@ -69,16 +81,17 @@ fn main() {
 	
 	let mut wtr=dsv_writer::share_writer::ShareWriter::<MatchOutcome>::new(wtr,1000);
 	
-	
 	let scr = generate();
 	let round = RoundRobbin::new(scr.as_slice());
 	let cnt = AtomicUsize::default();
-
+	
+	let ttl=2226usize;
+	
 	round.par_bridge().for_each(|(l, r)| {
 		let mut rng = rng();
 		let mut t = Tokenizer;
 		let f = SimpleField;
-		
+	
 		let mut outcome=MatchOutcome{
 			left_id:l.id(),
 			right_id:r.id(),
@@ -86,30 +99,30 @@ fn main() {
 			right_wins:0,
 			draws:0
 		};
-
-		for _ in 0..1000 {
+	
+		for _ in 0..arg.iteration {
 			let winner=f.battle(&mut rng, &l, &r, &mut t);
-			
+	
 			match winner {
 				Winner::Left => {outcome.left_wins+=1},
 				Winner::Right => {outcome.right_wins+=1}
 				Winner::Draw => {outcome.draws+=1}
 			}
 		}
-		
+	
 		wtr.tx().send(outcome).unwrap();
 		let c = cnt.fetch_add(1, Ordering::Relaxed);
-
+	
 		if c & 0x1f_ff == 0 {
-			println!("{c}/2_476_425 {:.2}%", (c as f64) / 2476425.0 * 100.0);
+			println!("{c}/{ttl} {:.2}%", (c as f64) / (ttl as f64) * 100.0);
 		}
 	});
-
-	let file = File::create("output.tsv").unwrap();
+	
+	let file = File::create("players.tsv").unwrap();
 	let mut writer = dsv_writer::RawWriter::try_new(file, '\t', NewLine::Lf).unwrap();
-
+	
 	Character::write_header(&mut writer).unwrap();
-
+	
 	for elem in scr.iter() {
 		elem.to_dsv(&mut writer).unwrap();
 	}
