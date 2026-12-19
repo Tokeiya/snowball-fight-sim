@@ -229,5 +229,8 @@ def import_data(schema: str, conn_str: str, players: Path, outcomes: Path):
 # Press the green button in the gutter to run the script.
 if __name__ == '__main__':
     print(Path.cwd())
-    import_data("test", "postgresql://blue:5432/snow_ball", Path("./data/players_10000.tsv"),
-                Path("./data/pplayers_outcome_10000.tsv"))
+    import_data("k", "postgresql://blue:5432/snow_ball", Path('./data/players_1000.tsv'),
+                Path("./data/outcomes_1000.tsv"))
+
+    import_data("ten_k", "postgresql://blue:5432/snow_ball", Path('./data/players_10000.tsv'),
+                Path("./data/outcomes_10000.tsv"))
