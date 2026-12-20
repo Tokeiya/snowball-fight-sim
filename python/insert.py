@@ -117,14 +117,14 @@ def create_view(conn: pg.Connection):
                                            o.left_wins  AS wins,
                                            o.draws,
                                            o.right_wins AS losses
-                                    FROM k.players p
-                                             JOIN k.outcomes o ON p.id = o.left_id),
+                                    FROM players p
+                                             JOIN outcomes o ON p.id = o.left_id),
                       right_bind AS (SELECT p.id,
                                             o.right_wins AS wins,
                                             o.draws,
                                             o.left_wins  AS losses
-                                     FROM k.players p
-                                              JOIN k.outcomes o ON p.id = o.right_id),
+                                     FROM players p
+                                              JOIN outcomes o ON p.id = o.right_id),
                       union_agg AS (SELECT left_bind.id,
                                            left_bind.wins,
                                            left_bind.draws,
@@ -164,8 +164,8 @@ def create_view(conn: pg.Connection):
                         a.wins,
                         a.draws,
                         a.losses
-                 FROM k.agg_outcomes a
-                          JOIN k.players p ON a.id = p.id;
+                 FROM agg_outcomes a
+                          JOIN players p ON a.id = p.id;
 
                  ALTER
                  MATERIALIZED VIEW merged_view OWNER TO tokeiya3;
