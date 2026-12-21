@@ -115,7 +115,7 @@ def create_index(conn: sqlite3.Connection):
 
 
 if __name__ == '__main__':
-    with sqlite3.connect('ten_thousand.sqlite3', autocommit=True) as connection:
+    with sqlite3.connect('hundred.sqlite3', autocommit=True) as connection:
         connection.executescript("""
             PRAGMA journal_mode = OFF;
             PRAGMA synchronous = OFF;
@@ -132,10 +132,10 @@ if __name__ == '__main__':
         prepare(connection)
 
         print("insert players")
-        insert_players(connection, Path("./players_10000.tsv"))
+        insert_players(connection, Path("./players_100.tsv"))
 
         print("insert outcomes")
-        insert_outcomes(connection, Path("./outcomes_10000.tsv"))
+        insert_outcomes(connection, Path("./outcomes_100.tsv"))
 
         print("create indexes")
         create_index(connection)
